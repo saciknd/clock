@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#000000">
+
 <title>My Bedside Clock</title>
 
 <style>
@@ -26,12 +27,14 @@ html, body {
   height: 100%;
   overflow: hidden;
   background: var(--bg);
-  font-family: Arial, sans-serif;
+  font-family: Arial, Helvetica, sans-serif;
 }
 
 body {
   color: var(--digits);
 }
+
+/* MAIN CLOCK */
 
 #clock {
   position: fixed;
@@ -40,18 +43,21 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  padding: 2px;
   background: var(--bg);
-  padding: 20px;
   filter: brightness(var(--brightness));
+  transition: filter .2s ease;
 }
+
+/* PORTRAIT LAYOUT */
 
 .time-group {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  line-height: 1.02;
-  font-size: calc(min(27vw, 15vh) * var(--clock-size));
+  line-height: 1;
+  font-size: calc(min(36vw, 23vh) * var(--clock-size));
   font-weight: var(--weight);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.045em;
@@ -62,26 +68,57 @@ body {
 }
 
 .seconds {
-  font-size: 0.48em;
-  margin-top: 0.35em;
-  opacity: 0.9;
+  font-size: 0.45em;
+  margin-top: 0.3em;
+  opacity: 0.85;
   letter-spacing: -0.02em;
 }
 
 .date {
-  font-size: clamp(13px, 4vw, 21px);
-  margin-top: 28px;
-  letter-spacing: 1px;
+  font-size: clamp(12px, 3.5vw, 20px);
+  margin-top: 3vh;
   text-align: center;
+  letter-spacing: 1px;
   opacity: 0.8;
 }
 
+/* LANDSCAPE LAYOUT */
+
+@media (orientation: landscape) {
+
+  #clock {
+    flex-direction: row;
+    gap: 3vw;
+    padding: 2px;
+  }
+
+  .time-group {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.12em;
+    font-size: calc(min(17vw, 48vh) * var(--clock-size));
+  }
+
+  .seconds {
+    font-size: 0.45em;
+    margin-top: 0;
+  }
+
+  .date {
+    margin-top: 0;
+    font-size: min(2.5vw, 5vh);
+  }
+}
+
+/* CONTROL BUTTONS */
+
 #controls {
   position: fixed;
-  top: env(safe-area-inset-top, 10px);
-  right: 10px;
+  top: env(safe-area-inset-top, 8px);
+  right: 8px;
   display: flex;
-  gap: 8px;
+  gap: 7px;
   z-index: 5;
 }
 
@@ -92,23 +129,31 @@ button {
   border-radius: 25px;
   padding: 10px 14px;
   font-size: 13px;
+  cursor: pointer;
 }
+
+button:active {
+  background: #444;
+}
+
+/* SETTINGS PANEL */
 
 #panel {
   position: fixed;
   z-index: 10;
-  bottom: env(safe-area-inset-bottom, 12px);
+  bottom: max(10px, env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
   width: 92%;
-  max-width: 400px;
-  max-height: 75vh;
+  max-width: 420px;
+  max-height: 78vh;
   overflow-y: auto;
   background: #191919;
   color: white;
   padding: 20px;
   border-radius: 18px;
   border: 1px solid #444;
+  box-shadow: 0 5px 30px #0009;
 }
 
 #panel[hidden] {
@@ -122,6 +167,7 @@ button {
 .setting label {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   margin-bottom: 8px;
   font-size: 14px;
 }
@@ -134,8 +180,8 @@ input[type="range"] {
 input[type="color"] {
   width: 55px;
   height: 35px;
-  background: none;
   border: none;
+  background: none;
 }
 
 select {
@@ -143,6 +189,7 @@ select {
   color: white;
   padding: 8px;
   border-radius: 8px;
+  border: 1px solid #555;
 }
 
 .actions {
@@ -162,22 +209,32 @@ select {
 
 <body>
 
+<!-- CLOCK -->
+
 <div id="clock">
 
   <div class="time-group">
+
     <div class="hours" id="hours">00</div>
+
     <div class="minutes" id="minutes">00</div>
+
     <div class="seconds" id="seconds">00</div>
+
   </div>
 
   <div class="date" id="date"></div>
 
 </div>
 
+<!-- TOP BUTTONS -->
+
 <div id="controls">
   <button id="nightBtn">Night mode</button>
   <button id="settingsBtn">Settings</button>
 </div>
+
+<!-- SETTINGS -->
 
 <div id="panel" hidden>
 
@@ -221,10 +278,15 @@ select {
   </div>
 
   <div class="actions">
+
     <button id="fullBtn">Full screen</button>
+
     <button id="wakeBtn">Keep screen awake</button>
+
     <button id="resetBtn">Reset settings</button>
+
     <button id="closeBtn">Close</button>
+
   </div>
 
   <p class="hint" id="wakeStatus">
@@ -232,18 +294,23 @@ select {
   </p>
 
   <p class="hint">
-    Add this page to your phone's Home Screen for easy access.
-    Screen wake support depends on your browser and device.
+    For best results, add this page to your phone's
+    Home Screen. Wake lock requires browser support
+    and a secure HTTPS connection.
   </p>
 
 </div>
 
 <script>
 
+// SHORTCUT FOR ELEMENTS
+
 const $ = id => document.getElementById(id);
 
 let nightMode = false;
 let wakeLock = null;
+
+// DEFAULT SETTINGS
 
 const defaults = {
   bg: "#000000",
@@ -253,7 +320,7 @@ const defaults = {
   brightness: 100
 };
 
-// CLOCK DISPLAY
+// CLOCK UPDATE
 
 function updateClock() {
 
@@ -281,25 +348,16 @@ updateClock();
 setInterval(updateClock, 250);
 
 
-// SETTINGS
+// APPLY SETTINGS
 
 function applySettings(s) {
 
-  document.documentElement.style.setProperty(
-    "--bg", s.bg
-  );
+  const root = document.documentElement;
 
-  document.documentElement.style.setProperty(
-    "--digits", s.digits
-  );
-
-  document.documentElement.style.setProperty(
-    "--clock-size", s.size / 100
-  );
-
-  document.documentElement.style.setProperty(
-    "--weight", s.weight
-  );
+  root.style.setProperty("--bg", s.bg);
+  root.style.setProperty("--digits", s.digits);
+  root.style.setProperty("--clock-size", s.size / 100);
+  root.style.setProperty("--weight", s.weight);
 
   $("bgColor").value = s.bg;
   $("digitColor").value = s.digits;
@@ -314,9 +372,12 @@ function applySettings(s) {
   applyBrightness();
 }
 
+
+// SAVE SETTINGS
+
 function saveSettings() {
 
-  const s = {
+  const settings = {
     bg: $("bgColor").value,
     digits: $("digitColor").value,
     size: Number($("size").value),
@@ -326,11 +387,14 @@ function saveSettings() {
 
   localStorage.setItem(
     "bedsideClockSettings",
-    JSON.stringify(s)
+    JSON.stringify(settings)
   );
 
-  applySettings(s);
+  applySettings(settings);
 }
+
+
+// BRIGHTNESS AND NIGHT MODE
 
 function applyBrightness() {
 
@@ -341,16 +405,19 @@ function applyBrightness() {
   }
 
   document.documentElement.style.setProperty(
-    "--brightness", brightness + "%"
+    "--brightness",
+    brightness + "%"
   );
 
   $("brightnessValue").textContent =
     $("brightness").value + "%";
 }
 
+
 // LOAD SAVED SETTINGS
 
 try {
+
   const saved = JSON.parse(
     localStorage.getItem("bedsideClockSettings")
   );
@@ -358,27 +425,44 @@ try {
   applySettings(
     saved ? { ...defaults, ...saved } : defaults
   );
+
 } catch {
+
   applySettings(defaults);
+
 }
 
-// SETTINGS CONTROLS
 
-["bgColor", "digitColor", "size", "weight", "brightness"]
-.forEach(id => {
+// SETTINGS EVENTS
+
+[
+  "bgColor",
+  "digitColor",
+  "size",
+  "weight",
+  "brightness"
+].forEach(id => {
+
   $(id).addEventListener("input", saveSettings);
   $(id).addEventListener("change", saveSettings);
+
 });
+
 
 // SETTINGS PANEL
 
 $("settingsBtn").onclick = () => {
+
   $("panel").hidden = !$("panel").hidden;
+
 };
 
 $("closeBtn").onclick = () => {
+
   $("panel").hidden = true;
+
 };
+
 
 // NIGHT MODE
 
@@ -390,34 +474,50 @@ $("nightBtn").onclick = () => {
     nightMode ? "Day mode" : "Night mode";
 
   applyBrightness();
+
 };
+
 
 // FULL SCREEN
 
 $("fullBtn").onclick = async () => {
 
   try {
+
     if (!document.fullscreenElement) {
+
       await document.documentElement.requestFullscreen();
+
     } else {
+
       await document.exitFullscreen();
+
     }
+
   } catch {
-    alert("Full screen is not supported here.");
+
+    alert("Full screen is not available in this browser.");
+
   }
+
 };
 
-// KEEP SCREEN AWAKE
+
+// SCREEN WAKE LOCK
 
 async function activateWakeLock() {
 
   if (!("wakeLock" in navigator)) {
+
     $("wakeStatus").textContent =
       "Wake lock is not supported by this browser.";
+
     return;
+
   }
 
   try {
+
     wakeLock = await navigator.wakeLock.request("screen");
 
     $("wakeStatus").textContent =
@@ -426,30 +526,48 @@ async function activateWakeLock() {
     $("wakeBtn").textContent = "Release wake lock";
 
     wakeLock.addEventListener("release", () => {
+
       wakeLock = null;
+
       $("wakeStatus").textContent =
         "Wake lock released. Tap to activate again.";
+
       $("wakeBtn").textContent = "Keep screen awake";
+
     });
 
   } catch {
+
     $("wakeStatus").textContent =
-      "Could not activate wake lock. Check browser permissions.";
+      "Could not activate wake lock. Check browser support.";
+
   }
+
 }
+
+
+// WAKE LOCK BUTTON
 
 $("wakeBtn").onclick = async () => {
 
   if (wakeLock) {
+
     await wakeLock.release();
+
     wakeLock = null;
+
     $("wakeBtn").textContent = "Keep screen awake";
+
   } else {
+
     await activateWakeLock();
+
   }
+
 };
 
-// REACTIVATE AFTER RETURNING TO PAGE
+
+// REACTIVATE WHEN RETURNING TO PAGE
 
 document.addEventListener("visibilitychange", async () => {
 
@@ -458,9 +576,13 @@ document.addEventListener("visibilitychange", async () => {
     !wakeLock &&
     $("wakeBtn").textContent === "Release wake lock"
   ) {
+
     await activateWakeLock();
+
   }
+
 });
+
 
 // RESET
 
@@ -473,6 +595,7 @@ $("resetBtn").onclick = () => {
   localStorage.removeItem("bedsideClockSettings");
 
   applySettings(defaults);
+
 };
 
 </script>
