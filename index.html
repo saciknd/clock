@@ -1,88 +1,209 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#000000">
-<title>Simple Clock</title>
+<title>My Bedside Clock</title>
+
 <style>
-  :root { color-scheme: dark; --bg:#000000; --digits:#ff9b35; --dim:1; }
-  * { box-sizing:border-box; }
-  html,body { margin:0; width:100%; height:100%; background:var(--bg); overflow:hidden; }
-  body { color:var(--digits); font-family:Arial,Helvetica,sans-serif; }
-  #clock {
-    position:fixed; inset:0; display:flex; flex-direction:column;
-    align-items:center; justify-content:center; gap:2.5vh;
-    background:var(--bg); padding:4vw;
-    filter:brightness(var(--dim));
-    transition:filter .25s ease, background .25s ease;
-  }
-  #time {
-    display:flex; align-items:baseline; justify-content:center;
-    gap:.035em; font-size:var(--clock-size, 19vw); font-weight:var(--clock-weight, 300);
-    letter-spacing:-.065em; line-height:1; font-variant-numeric:tabular-nums;
-    white-space:nowrap;
-  }
-  #hoursMinutes { white-space:nowrap; }
-  #seconds { font-size:.48em; letter-spacing:-.035em; opacity:.9; }
-  #date { font-size:clamp(1rem, 4vw, 2rem); letter-spacing:.08em; opacity:.85; }
-  #controls {
-    position:fixed; z-index:3; top:env(safe-area-inset-top, 0); right:0;
-    padding:14px; display:flex; gap:8px;
-  }
-  button {
-    border:1px solid #555; border-radius:999px; color:#eee; background:#202020;
-    padding:10px 14px; font-size:14px;
-  }
-  #panel {
-    position:fixed; z-index:4; left:50%; bottom: max(14px, env(safe-area-inset-bottom));
-    transform:translateX(-50%); width:min(92vw,420px); max-height:78vh; overflow:auto;
-    background:#191919; color:#eee; border:1px solid #444; border-radius:18px;
-    padding:18px; box-shadow:0 10px 40px #000b;
-  }
-  #panel[hidden] { display:none; }
-  .setting { display:grid; grid-template-columns:1fr auto; gap:8px 14px; align-items:center; margin:14px 0; }
-  .setting label { font-size:14px; }
-  input[type=color] { width:48px; height:34px; border:0; background:none; }
-  input[type=range] { grid-column:1 / -1; width:100%; accent-color:#ff9b35; }
-  .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
-  .hint { color:#aaa; font-size:12px; line-height:1.4; margin-top:12px; }
-  #wakeStatus { color:#aaa; font-size:12px; margin-top:10px; }
-  @media (orientation:landscape) { #time { font-size:var(--clock-size, 22vw); } }
+:root {
+  --bg: #000000;
+  --digits: #ff9b35;
+  --brightness: 100%;
+  --clock-size: 1;
+  --weight: 300;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  font-family: Arial, sans-serif;
+}
+
+body {
+  color: var(--digits);
+}
+
+#clock {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  padding: 20px;
+  filter: brightness(var(--brightness));
+}
+
+.time-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.02;
+  font-size: calc(min(27vw, 15vh) * var(--clock-size));
+  font-weight: var(--weight);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+}
+
+.hours, .minutes {
+  text-align: center;
+}
+
+.seconds {
+  font-size: 0.48em;
+  margin-top: 0.35em;
+  opacity: 0.9;
+  letter-spacing: -0.02em;
+}
+
+.date {
+  font-size: clamp(13px, 4vw, 21px);
+  margin-top: 28px;
+  letter-spacing: 1px;
+  text-align: center;
+  opacity: 0.8;
+}
+
+#controls {
+  position: fixed;
+  top: env(safe-area-inset-top, 10px);
+  right: 10px;
+  display: flex;
+  gap: 8px;
+  z-index: 5;
+}
+
+button {
+  background: #222;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 25px;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+
+#panel {
+  position: fixed;
+  z-index: 10;
+  bottom: env(safe-area-inset-bottom, 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 92%;
+  max-width: 400px;
+  max-height: 75vh;
+  overflow-y: auto;
+  background: #191919;
+  color: white;
+  padding: 20px;
+  border-radius: 18px;
+  border: 1px solid #444;
+}
+
+#panel[hidden] {
+  display: none;
+}
+
+.setting {
+  margin: 18px 0;
+}
+
+.setting label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: #ff9b35;
+}
+
+input[type="color"] {
+  width: 55px;
+  height: 35px;
+  background: none;
+  border: none;
+}
+
+select {
+  background: #292929;
+  color: white;
+  padding: 8px;
+  border-radius: 8px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.hint {
+  color: #aaa;
+  font-size: 12px;
+  line-height: 1.5;
+}
 </style>
 </head>
+
 <body>
-<main id="clock" aria-label="Digital clock">
-  <div id="time"><span id="hoursMinutes">00:00</span><span id="seconds">:00</span></div>
-  <div id="date"></div>
-</main>
-<div id="controls">
-  <button id="nightBtn" type="button">Night mode</button>
-  <button id="settingsBtn" type="button">Settings</button>
+
+<div id="clock">
+
+  <div class="time-group">
+    <div class="hours" id="hours">00</div>
+    <div class="minutes" id="minutes">00</div>
+    <div class="seconds" id="seconds">00</div>
+  </div>
+
+  <div class="date" id="date"></div>
+
 </div>
-<section id="panel" hidden aria-label="Clock settings">
-  <strong>Clock settings</strong>
+
+<div id="controls">
+  <button id="nightBtn">Night mode</button>
+  <button id="settingsBtn">Settings</button>
+</div>
+
+<div id="panel" hidden>
+
+  <h3>Clock settings</h3>
+
   <div class="setting">
-    <label for="bgColor">Background colour</label>
-    <input id="bgColor" type="color" value="#000000">
+    <label>Background colour</label>
+    <input type="color" id="bgColor" value="#000000">
   </div>
+
   <div class="setting">
-    <label for="digitColor">Digit colour</label>
-    <input id="digitColor" type="color" value="#ff9b35">
+    <label>Number colour</label>
+    <input type="color" id="digitColor" value="#ff9b35">
   </div>
+
   <div class="setting">
-    <label for="brightness">Display brightness</label>
-    <span id="brightnessValue">100%</span>
-    <input id="brightness" type="range" min="10" max="100" value="100">
+    <label>
+      Clock size
+      <span id="sizeValue">100%</span>
+    </label>
+    <input type="range" id="size" min="60" max="125" value="100">
   </div>
+
   <div class="setting">
-    <label for="clockSize">Clock size</label>
-    <span id="clockSizeValue">19vw</span>
-    <input id="clockSize" type="range" min="10" max="27" value="19">
-  </div>
-  <div class="setting">
-    <label for="fontWeight">Number weight</label>
-    <select id="fontWeight" style="background:#292929;color:#eee;border:1px solid #555;border-radius:8px;padding:7px">
+    <label>Number thickness</label>
+    <select id="weight">
       <option value="200">Thin</option>
       <option value="300" selected>Light</option>
       <option value="400">Normal</option>
@@ -90,121 +211,271 @@
       <option value="600">Bold</option>
     </select>
   </div>
-  <div class="actions">
-    <button id="fullscreenBtn" type="button">Full screen</button>
-    <button id="wakeBtn" type="button">Keep screen awake</button>
-    <button id="resetBtn" type="button">Reset</button>
-    <button id="closeBtn" type="button">Close</button>
+
+  <div class="setting">
+    <label>
+      Brightness
+      <span id="brightnessValue">100%</span>
+    </label>
+    <input type="range" id="brightness" min="5" max="100" value="100">
   </div>
-  <div id="wakeStatus">Screen wake lock: not requested</div>
-  <p class="hint">Tip: Add this page to your phone's Home Screen for app-like access. Keeping the screen awake depends on browser and device support; the page must remain open and visible. Full-screen and wake-lock features generally require HTTPS or a local secure context.</p>
-</section>
+
+  <div class="actions">
+    <button id="fullBtn">Full screen</button>
+    <button id="wakeBtn">Keep screen awake</button>
+    <button id="resetBtn">Reset settings</button>
+    <button id="closeBtn">Close</button>
+  </div>
+
+  <p class="hint" id="wakeStatus">
+    Screen wake lock: not activated
+  </p>
+
+  <p class="hint">
+    Add this page to your phone's Home Screen for easy access.
+    Screen wake support depends on your browser and device.
+  </p>
+
+</div>
+
 <script>
-(() => {
-  const root = document.documentElement;
-  const timeEl = document.getElementById('time');
-  const dateEl = document.getElementById('date');
-  const panel = document.getElementById('panel');
-  const bg = document.getElementById('bgColor');
-  const digits = document.getElementById('digitColor');
-  const brightness = document.getElementById('brightness');
-  const brightnessValue = document.getElementById('brightnessValue');
-  const clockSize = document.getElementById('clockSize');
-  const clockSizeValue = document.getElementById('clockSizeValue');
-  const fontWeight = document.getElementById('fontWeight');
-  const wakeStatus = document.getElementById('wakeStatus');
-  let night = false, wakeLock = null;
 
-  const defaults = { bg:'#000000', digits:'#ff9b35', brightness:100, size:19, weight:300 };
-  function applySettings(s) {
-    const size = Number(s.size ?? 19), weight = Number(s.weight ?? 300);
-    root.style.setProperty('--bg', s.bg);
-    root.style.setProperty('--digits', s.digits);
-    root.style.setProperty('--dim', Number(s.brightness)/100);
-    root.style.setProperty('--clock-size', size + 'vw');
-    root.style.setProperty('--clock-weight', weight);
-    bg.value = s.bg; digits.value = s.digits; brightness.value = s.brightness;
-    clockSize.value = size; fontWeight.value = String(weight);
-    brightnessValue.textContent = s.brightness + '%';
-    clockSizeValue.textContent = size + 'vw';
-  }
-  function save() {
-    const s = { bg:bg.value, digits:digits.value, brightness:Number(brightness.value),
-      size:Number(clockSize.value), weight:Number(fontWeight.value) };
-    localStorage.setItem('simpleClockSettings', JSON.stringify(s));
-    applySettings(s);
-  }
-  try {
-    const saved = JSON.parse(localStorage.getItem('simpleClockSettings') || 'null');
-    applySettings(saved && saved.bg && saved.digits ? saved : defaults);
-  } catch { applySettings(defaults); }
+const $ = id => document.getElementById(id);
 
-  function tick() {
-    const now = new Date();
-      document.getElementById('hoursMinutes').textContent =
-      [now.getHours(), now.getMinutes()].map(n => String(n).padStart(2,'0')).join(':');
-    document.getElementById('seconds').textContent =
-      ':' + String(now.getSeconds()).padStart(2,'0');
-    dateEl.textContent = new Intl.DateTimeFormat(undefined, {
-      weekday:'long', day:'numeric', month:'long', year:'numeric'
+let nightMode = false;
+let wakeLock = null;
+
+const defaults = {
+  bg: "#000000",
+  digits: "#ff9b35",
+  size: 100,
+  weight: 300,
+  brightness: 100
+};
+
+// CLOCK DISPLAY
+
+function updateClock() {
+
+  const now = new Date();
+
+  $("hours").textContent =
+    String(now.getHours()).padStart(2, "0");
+
+  $("minutes").textContent =
+    String(now.getMinutes()).padStart(2, "0");
+
+  $("seconds").textContent =
+    String(now.getSeconds()).padStart(2, "0");
+
+  $("date").textContent =
+    new Intl.DateTimeFormat(undefined, {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
     }).format(now);
+}
+
+updateClock();
+setInterval(updateClock, 250);
+
+
+// SETTINGS
+
+function applySettings(s) {
+
+  document.documentElement.style.setProperty(
+    "--bg", s.bg
+  );
+
+  document.documentElement.style.setProperty(
+    "--digits", s.digits
+  );
+
+  document.documentElement.style.setProperty(
+    "--clock-size", s.size / 100
+  );
+
+  document.documentElement.style.setProperty(
+    "--weight", s.weight
+  );
+
+  $("bgColor").value = s.bg;
+  $("digitColor").value = s.digits;
+  $("size").value = s.size;
+  $("weight").value = s.weight;
+  $("brightness").value = s.brightness;
+
+  $("sizeValue").textContent = s.size + "%";
+  $("brightnessValue").textContent =
+    s.brightness + "%";
+
+  applyBrightness();
+}
+
+function saveSettings() {
+
+  const s = {
+    bg: $("bgColor").value,
+    digits: $("digitColor").value,
+    size: Number($("size").value),
+    weight: Number($("weight").value),
+    brightness: Number($("brightness").value)
+  };
+
+  localStorage.setItem(
+    "bedsideClockSettings",
+    JSON.stringify(s)
+  );
+
+  applySettings(s);
+}
+
+function applyBrightness() {
+
+  let brightness = Number($("brightness").value);
+
+  if (nightMode) {
+    brightness = Math.min(brightness, 20);
   }
-  tick(); setInterval(tick, 250);
 
-  document.getElementById('settingsBtn').addEventListener('click', () => panel.hidden = !panel.hidden);
-  document.getElementById('closeBtn').addEventListener('click', () => panel.hidden = true);
-  [bg,digits,brightness,clockSize].forEach(el => el.addEventListener('input', save));
-  fontWeight.addEventListener('change', save);
+  document.documentElement.style.setProperty(
+    "--brightness", brightness + "%"
+  );
 
-  document.getElementById('nightBtn').addEventListener('click', () => {
-    night = !night;
-    root.style.setProperty('--dim', night ? Math.min(Number(brightness.value)/100, .22) : Number(brightness.value)/100);
-    document.getElementById('nightBtn').textContent = night ? 'Day mode' : 'Night mode';
-  });
+  $("brightnessValue").textContent =
+    $("brightness").value + "%";
+}
 
-  document.getElementById('resetBtn').addEventListener('click', () => {
-    night = false;
-    document.getElementById('nightBtn').textContent = 'Night mode';
-    applySettings(defaults); localStorage.removeItem('simpleClockSettings');
-  });
+// LOAD SAVED SETTINGS
 
-  document.getElementById('fullscreenBtn').addEventListener('click', async () => {
-    try {
-      if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
-      else await document.exitFullscreen();
-    } catch { alert('Full screen is not available in this browser.'); }
-  });
+try {
+  const saved = JSON.parse(
+    localStorage.getItem("bedsideClockSettings")
+  );
 
-  async function requestWakeLock() {
-    if (!('wakeLock' in navigator)) {
-      wakeStatus.textContent = 'Wake lock is not supported by this browser. Check your phone display timeout settings.';
-      return;
+  applySettings(
+    saved ? { ...defaults, ...saved } : defaults
+  );
+} catch {
+  applySettings(defaults);
+}
+
+// SETTINGS CONTROLS
+
+["bgColor", "digitColor", "size", "weight", "brightness"]
+.forEach(id => {
+  $(id).addEventListener("input", saveSettings);
+  $(id).addEventListener("change", saveSettings);
+});
+
+// SETTINGS PANEL
+
+$("settingsBtn").onclick = () => {
+  $("panel").hidden = !$("panel").hidden;
+};
+
+$("closeBtn").onclick = () => {
+  $("panel").hidden = true;
+};
+
+// NIGHT MODE
+
+$("nightBtn").onclick = () => {
+
+  nightMode = !nightMode;
+
+  $("nightBtn").textContent =
+    nightMode ? "Day mode" : "Night mode";
+
+  applyBrightness();
+};
+
+// FULL SCREEN
+
+$("fullBtn").onclick = async () => {
+
+  try {
+    if (!document.fullscreenElement) {
+      await document.documentElement.requestFullscreen();
+    } else {
+      await document.exitFullscreen();
     }
-    try {
-      wakeLock = await navigator.wakeLock.request('screen');
-      wakeStatus.textContent = 'Screen wake lock: active';
-      wakeLock.addEventListener('release', () => {
-        wakeStatus.textContent = 'Screen wake lock: released (tap Keep screen awake again if needed)';
-        wakeLock = null;
-      });
-      document.getElementById('wakeBtn').textContent = 'Release wake lock';
-    } catch {
-      wakeStatus.textContent = 'Could not keep the screen awake. The browser may require HTTPS or the page to be visible.';
-    }
+  } catch {
+    alert("Full screen is not supported here.");
   }
-  document.getElementById('wakeBtn').addEventListener('click', async () => {
-    if (wakeLock) {
-      await wakeLock.release(); wakeLock = null;
-      document.getElementById('wakeBtn').textContent = 'Keep screen awake';
-    } else await requestWakeLock();
-  });
-  document.addEventListener('visibilitychange', async () => {
-    if (document.visibilityState === 'visible' && wakeLock === null &&
-        document.getElementById('wakeBtn').textContent === 'Release wake lock') {
-      await requestWakeLock();
-    }
-  });
-})();
+};
+
+// KEEP SCREEN AWAKE
+
+async function activateWakeLock() {
+
+  if (!("wakeLock" in navigator)) {
+    $("wakeStatus").textContent =
+      "Wake lock is not supported by this browser.";
+    return;
+  }
+
+  try {
+    wakeLock = await navigator.wakeLock.request("screen");
+
+    $("wakeStatus").textContent =
+      "Screen wake lock: ACTIVE";
+
+    $("wakeBtn").textContent = "Release wake lock";
+
+    wakeLock.addEventListener("release", () => {
+      wakeLock = null;
+      $("wakeStatus").textContent =
+        "Wake lock released. Tap to activate again.";
+      $("wakeBtn").textContent = "Keep screen awake";
+    });
+
+  } catch {
+    $("wakeStatus").textContent =
+      "Could not activate wake lock. Check browser permissions.";
+  }
+}
+
+$("wakeBtn").onclick = async () => {
+
+  if (wakeLock) {
+    await wakeLock.release();
+    wakeLock = null;
+    $("wakeBtn").textContent = "Keep screen awake";
+  } else {
+    await activateWakeLock();
+  }
+};
+
+// REACTIVATE AFTER RETURNING TO PAGE
+
+document.addEventListener("visibilitychange", async () => {
+
+  if (
+    document.visibilityState === "visible" &&
+    !wakeLock &&
+    $("wakeBtn").textContent === "Release wake lock"
+  ) {
+    await activateWakeLock();
+  }
+});
+
+// RESET
+
+$("resetBtn").onclick = () => {
+
+  nightMode = false;
+
+  $("nightBtn").textContent = "Night mode";
+
+  localStorage.removeItem("bedsideClockSettings");
+
+  applySettings(defaults);
+};
+
 </script>
+
 </body>
 </html>
